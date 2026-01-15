@@ -88,26 +88,27 @@ class ScreenSelector(tk.Toplevel):
     def capture_region(self, x, y, w, h):
         img = screenshot_high_res(x, y, w, h)
 
-        min_x = 3000
-        max_x = 0
-        min_y = 3000
-        max_y = 0
+        # Convert to HSV to detect yellow text robustly
+        hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
 
-        for i, line in enumerate(img):
-            for j, pixel in enumerate(line):
-                if pixel[0] == 111 and pixel[1] == 255 and pixel[2] == 243:
-                    if i < min_y:
-                        min_y = i
-                    if i > max_y:
-                        max_y = i
-                    if j < min_x:
-                        min_x = j
-                    if j > max_x:
-                        max_x = j
-        
-        if min_x > max_x or min_y > max_y:
+        # Yellow range in HSV (OpenCV Scale: H: 0-179, S: 0-255, V: 0-255)
+        # Yellow is roughly 30. We take a range around it.
+        lower_yellow = np.array([20, 100, 100])
+        upper_yellow = np.array([40, 255, 255])
+
+        mask = cv2.inRange(hsv, lower_yellow, upper_yellow)
+
+        points = cv2.findNonZero(mask)
+
+        if points is None:
             messagebox.showerror("Error", "Could not find nametag in the selected area (yellow text not found).")
             return
+
+        x_coords, y_coords, w_rect, h_rect = cv2.boundingRect(points)
+        min_x = x_coords
+        min_y = y_coords
+        max_x = x_coords + w_rect
+        max_y = y_coords + h_rect
 
         # Check if we are likely on a Retina display or high-DPI scaling
         # If the screenshot img has different dimensions than w, h

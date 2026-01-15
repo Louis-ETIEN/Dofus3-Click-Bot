@@ -22,7 +22,7 @@ import json
 """ This file contains the main script loop and related functions. This is the bulk of the back end together with cbt.py """
 
 
-device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
+device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 SCREENSHOT_SIZE = 350  ## Width of the window used to check wether a resource is available
 
@@ -43,6 +43,10 @@ def load_config():
 
 config = load_config()
 map_coords = config.get("map_coordinates", {"x": 3, "y": 104, "width": 124, "height": 22})
+
+tesseract_cmd = config.get("tesseract_cmd", "")
+if tesseract_cmd:
+    pytesseract.pytesseract.tesseract_cmd = tesseract_cmd
 
 # Bounds for the map coordinates screenshot
 TOP_CORNER_MAP = (map_coords["x"], map_coords["y"])
