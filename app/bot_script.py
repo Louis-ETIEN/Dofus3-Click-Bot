@@ -16,7 +16,8 @@ from scipy.ndimage import maximum_filter
 import time
 import os
 import torch
-from cbt import check_fight, take_action, check_popup, resource_path, CORNER_FIGHT_BTN, SIZE_FIGHT_BTN  ## cbt is the file that takes care of everything combat-related
+import cbt
+from cbt import check_fight, take_action, check_popup, resource_path  ## cbt is the file that takes care of everything combat-related
 import json
 
 """ This file contains the main script loop and related functions. This is the bulk of the back end together with cbt.py """
@@ -51,6 +52,23 @@ if tesseract_cmd:
 # Bounds for the map coordinates screenshot
 TOP_CORNER_MAP = (map_coords["x"], map_coords["y"])
 SIZE_MAP = (map_coords["width"], map_coords["height"])
+
+def reload_config():
+    global config, map_coords, TOP_CORNER_MAP, SIZE_MAP, tesseract_cmd
+    config = load_config()
+    map_coords = config.get("map_coordinates", {"x": 3, "y": 104, "width": 124, "height": 22})
+
+    tesseract_cmd = config.get("tesseract_cmd", "")
+    if tesseract_cmd:
+        pytesseract.pytesseract.tesseract_cmd = tesseract_cmd
+
+    # Bounds for the map coordinates screenshot
+    TOP_CORNER_MAP = (map_coords["x"], map_coords["y"])
+    SIZE_MAP = (map_coords["width"], map_coords["height"])
+
+    # Also reload cbt config
+    from cbt import reload_config as reload_cbt_config
+    cbt.reload_config()
 
 # Paths and images to check wether the inventory is full or almost full 
 path_full = resource_path("templates/inventory/Full.png")
@@ -155,11 +173,11 @@ def move(dest, terminate=False):
     This is just a while loop to go from one map to another using the keyboard.
     Sometimes the character is busy or some other thing goes wrong so we need a while loop
     to ensure the move is made. This is only used to move the character from adjacent maps."""
-    fight_status = screenshot_high_res(CORNER_FIGHT_BTN[0], CORNER_FIGHT_BTN[1], SIZE_FIGHT_BTN[0], SIZE_FIGHT_BTN[1])
+    fight_status = screenshot_high_res(cbt.CORNER_FIGHT_BTN[0], cbt.CORNER_FIGHT_BTN[1], cbt.SIZE_FIGHT_BTN[0], cbt.SIZE_FIGHT_BTN[1])
     while check_fight(fight_status):
         take_action(fight_status)
         time.sleep(0.4)
-        fight_status = screenshot_high_res(CORNER_FIGHT_BTN[0], CORNER_FIGHT_BTN[1], SIZE_FIGHT_BTN[0], SIZE_FIGHT_BTN[1])
+        fight_status = screenshot_high_res(cbt.CORNER_FIGHT_BTN[0], cbt.CORNER_FIGHT_BTN[1], cbt.SIZE_FIGHT_BTN[0], cbt.SIZE_FIGHT_BTN[1])
     check_popup()
     curr_pos = get_map()
     if curr_pos == None:
@@ -449,6 +467,7 @@ def run_script(route_name, resource_names, character_name, zone_name="Amakna.txt
     When a fight is detected, the BOT goes through the fight loop until the fight is over. More info in the 'cbt.py' file.
 
     """
+    reload_config()
     run = False
     terminate = False
 
@@ -502,11 +521,11 @@ def run_script(route_name, resource_names, character_name, zone_name="Amakna.txt
                                 else: 
                                     name_pos = new_name_pos
                                     time.sleep(0.5)
-                            fight_status = screenshot_high_res(CORNER_FIGHT_BTN[0], CORNER_FIGHT_BTN[1], SIZE_FIGHT_BTN[0], SIZE_FIGHT_BTN[1])
+                            fight_status = screenshot_high_res(cbt.CORNER_FIGHT_BTN[0], cbt.CORNER_FIGHT_BTN[1], cbt.SIZE_FIGHT_BTN[0], cbt.SIZE_FIGHT_BTN[1])
                             while check_fight(fight_status):
                                 take_action(fight_status)
                                 time.sleep(0.4)
-                                fight_status = screenshot_high_res(CORNER_FIGHT_BTN[0], CORNER_FIGHT_BTN[1], SIZE_FIGHT_BTN[0], SIZE_FIGHT_BTN[1])
+                                fight_status = screenshot_high_res(cbt.CORNER_FIGHT_BTN[0], cbt.CORNER_FIGHT_BTN[1], cbt.SIZE_FIGHT_BTN[0], cbt.SIZE_FIGHT_BTN[1])
                             check_popup()
         
         

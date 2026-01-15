@@ -69,6 +69,21 @@ FIGHT_SCN_LEFT = fight_coords.get("FIGHT_SCN_LEFT", 220)
 FIGHT_SCN_WIDTH = fight_coords.get("FIGHT_SCN_WIDTH", 980)
 FIGHT_SCN_HEIGHT = fight_coords.get("FIGHT_SCN_HEIGHT", 555)
 
+def reload_config():
+    global CORNER_FIGHT_BTN, SIZE_FIGHT_BTN, END_TURN_POS, SPELL_POS, FIGHT_SCN_TOP, FIGHT_SCN_LEFT, FIGHT_SCN_WIDTH, FIGHT_SCN_HEIGHT
+    config = load_config()
+    fight_coords = config.get("fight_coordinates", {})
+
+    CORNER_FIGHT_BTN = tuple(fight_coords.get("CORNER_FIGHT_BTN", [975, 835]))
+    SIZE_FIGHT_BTN = tuple(fight_coords.get("SIZE_FIGHT_BTN", [120, 28]))
+    END_TURN_POS = tuple(fight_coords.get("END_TURN_POS", [1070, 842]))
+    SPELL_POS = tuple(fight_coords.get("SPELL_POS", [500, 845]))
+
+    FIGHT_SCN_TOP = fight_coords.get("FIGHT_SCN_TOP", 175)
+    FIGHT_SCN_LEFT = fight_coords.get("FIGHT_SCN_LEFT", 220)
+    FIGHT_SCN_WIDTH = fight_coords.get("FIGHT_SCN_WIDTH", 980)
+    FIGHT_SCN_HEIGHT = fight_coords.get("FIGHT_SCN_HEIGHT", 555)
+
 ## Loading CNN classification model
 
 """
