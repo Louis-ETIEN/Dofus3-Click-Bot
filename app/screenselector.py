@@ -265,4 +265,11 @@ def run(master):
 def select_region(master, callback):
     return RegionSelector(master, callback)
 
-    
+if __name__ == "__main__":
+    def test_cb(x, y, w, h):
+        messagebox.showinfo("Result", f"Selected: x={x}, y={y}, w={w}, h={h}")
+
+    root = tk.Tk()
+    root.geometry("200x200")
+    tk.Button(root, text="Test Selection", command=lambda: select_region(root, test_cb)).pack(expand=True)
+    root.mainloop()

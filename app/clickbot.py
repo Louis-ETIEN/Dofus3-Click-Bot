@@ -25,9 +25,6 @@ class ClickBot:
         self.routeMaker_btn = tk.Button(inner, text="Créer un nouveau chemin de récolte", command=lambda: self.open_sub_app(routemaker.run, routes_dropdown, resource_path("routes"), self.selected_route))
         self.routeMaker_btn.pack(side="left", padx=6, pady=6)
 
-        self.calibrate_btn = tk.Button(inner, text="Calibrer les zones", command=self.calibrate_interface)
-        self.calibrate_btn.pack(side="left", padx=6, pady=6)
-
         self.nametag_screenshot_btn = tk.Button(inner, text="Enregistrer un nouveau personnage", command=lambda: self.open_sub_app(screenselector.run, names_dropdown, resource_path("templates/names"), self.selected_name, ".png", self.root))
         self.nametag_screenshot_btn.pack(side="right", padx=6, pady=6)
 
@@ -41,6 +38,9 @@ class ClickBot:
 
         tk.Label(selects, text="Sélectionner les paramètres du script:").pack(side="top")
         
+        self.calibrate_btn = tk.Button(selects, text="CALIBRER LES ZONES", bg="yellow", command=self.calibrate_interface)
+        self.calibrate_btn.pack(side="top", pady=5)
+
         # Drop-dowm menu to select the text-file containing the walls for the zone
         zones = [f for f in os.listdir(resource_path("walls")) if f.endswith(".txt")]
         if zones:
