@@ -25,6 +25,9 @@ class ClickBot:
         self.routeMaker_btn = tk.Button(inner, text="Créer un nouveau chemin de récolte", command=lambda: self.open_sub_app(routemaker.run, routes_dropdown, resource_path("routes"), self.selected_route))
         self.routeMaker_btn.pack(side="left", padx=6, pady=6)
 
+        self.calibrate_btn = tk.Button(inner, text="Calibrer les zones", command=self.calibrate_interface)
+        self.calibrate_btn.pack(side="left", padx=6, pady=6)
+
         self.nametag_screenshot_btn = tk.Button(inner, text="Enregistrer un nouveau personnage", command=lambda: self.open_sub_app(screenselector.run, names_dropdown, resource_path("templates/names"), self.selected_name, ".png", self.root))
         self.nametag_screenshot_btn.pack(side="right", padx=6, pady=6)
 
@@ -95,13 +98,6 @@ class ClickBot:
         tk.Button(launch_frame, text="Lancer le script", command=self.listen_script).pack(pady=10)
         self.launch_text = tk.Label(launch_frame, text="")
         self.launch_text.pack(side="bottom", padx=10)
-
-        # Check for calibration
-        self.root.after(500, self.check_calibration)
-
-    def check_calibration(self):
-        if messagebox.askyesno("Calibration", "Do you want to calibrate the interface positions now?\n(Recommended for first run or resolution change)"):
-            self.calibrate_interface()
 
     def calibrate_interface(self):
         messagebox.showinfo("Calibration", "Please select the area containing the MAP COORDINATES (e.g. '12, -5').")
